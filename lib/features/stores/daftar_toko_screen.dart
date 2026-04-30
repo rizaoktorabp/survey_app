@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 import '../../data/models/store_model.dart';
 import '../../data/repositories/store_repository.dart';
 import 'detail_toko_screen.dart';
@@ -60,7 +60,7 @@ class _DaftarTokoScreenState extends State<DaftarTokoScreen> {
         children: [
           // ── Search Bar ────────────────────────────────
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: Responsive.padH(context),
             child: TextField(
               controller: _searchCtrl,
               decoration: InputDecoration(
@@ -90,13 +90,16 @@ class _DaftarTokoScreenState extends State<DaftarTokoScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.store_mall_directory_outlined,
-                                size: 64, color: Colors.grey[300]),
-                            const SizedBox(height: 12),
+                                size: context.isTablet ? 80 : 64,
+                                color: Colors.grey[300]),
+                            SizedBox(height: context.rGap),
                             Text(
                               _searchCtrl.text.isEmpty
                                   ? 'Belum ada toko terdaftar'
                                   : 'Toko tidak ditemukan',
-                              style: const TextStyle(color: AppTheme.textSecondary),
+                              style: TextStyle(
+                                  fontSize: context.fontMd,
+                                  color: context.appTextSecondary),
                             ),
                           ],
                         ),
@@ -138,18 +141,20 @@ class _StoreCard extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: AppTheme.primary.withValues(alpha: 0.1),
-          child: const Icon(Icons.store, color: AppTheme.primary),
+          backgroundColor: context.appPrimaryOverlay,
+          child: Icon(Icons.store, color: context.appPrimary),
         ),
         title: Text(store.namaToko,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
+            style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: context.appTextPrimary)),
         subtitle: Text(
           '${store.namaPemilik} · ${store.alamat}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 12, color: context.appTextSecondary),
         ),
-        trailing: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+        trailing: Icon(Icons.chevron_right, color: context.appTextSecondary),
         onTap: onTap,
       ),
     );

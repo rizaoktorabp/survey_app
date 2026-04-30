@@ -4,11 +4,13 @@ import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io';
 import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../data/models/store_model.dart';
 import '../../data/models/survey_record_model.dart';
 import '../../data/repositories/survey_repository.dart';
+import 'survey_success_screen.dart';
 
 class FormSurveiScreen extends StatefulWidget {
   final StoreModel store;
@@ -120,15 +122,21 @@ class _FormSurveiScreenState extends State<FormSurveiScreen> {
         catatan: _catatanCtrl.text.isEmpty ? null : _catatanCtrl.text.trim(),
         createdAt: DateFormatter.nowIso(),
       );
-      await _surveyRepo.insert(record);
+      final insertedId = await _surveyRepo.insert(record);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('✅ Survei berhasil disimpan'),
-            backgroundColor: Color(0xFF2E7D32),
+        // Navigasi ke halaman konfirmasi; hasil ('history' / 'new' / null)
+        // diteruskan kembali ke detail toko.
+        final result = await Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => SurveySuccessScreen(
+              surveyId: insertedId,
+              namaToko: widget.store.namaToko,
+            ),
           ),
         );
-        Navigator.pop(context, true);
+        // Kembalikan hasil ke detail toko agar bisa refresh / buka riwayat
+        if (mounted) Navigator.pop(context, result ?? true);
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -148,31 +156,36 @@ class _FormSurveiScreenState extends State<FormSurveiScreen> {
           ],
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+      body: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: Responsive.formMaxWidth(context)),
+          child: SingleChildScrollView(
+            padding: Responsive.padSymmetric(context),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
               // ── Info Toko (readonly) ────────────────────
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE3F2FD),
+                  color: context.appPrimaryContainer.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(widget.store.namaToko,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: context.appTextPrimary)),
                     Text(widget.store.alamat,
-                        style: const TextStyle(
-                            color: AppTheme.textSecondary, fontSize: 12)),
+                        style: TextStyle(
+                            color: context.appTextSecondary, fontSize: 12)),
                     Text('Stok awal: ${widget.store.jumlahTerima} pcs',
-                        style: const TextStyle(
-                            color: AppTheme.textSecondary, fontSize: 12)),
+                        style: TextStyle(
+                            color: context.appTextSecondary, fontSize: 12)),
                   ],
                 ),
               ),
@@ -196,7 +209,7 @@ class _FormSurveiScreenState extends State<FormSurveiScreen> {
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.calendar_today, color: AppTheme.primary),
+                leading: Icon(Icons.calendar_today, color: context.appPrimary),
                 title: const Text('Tanggal Survei'),
                 subtitle: Text(DateFormatter.toDisplay(
                     DateFormatter.toDb(_tanggalSurvei))),
@@ -216,7 +229,7 @@ class _FormSurveiScreenState extends State<FormSurveiScreen> {
               const SizedBox(height: 8),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.person_outline, color: AppTheme.primary),
+                leading: Icon(Icons.person_outline, color: context.appPrimary),
                 title: const Text('Petugas'),
                 subtitle: Text(_namaPetugas),
               ),
@@ -238,21 +251,23 @@ class _FormSurveiScreenState extends State<FormSurveiScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.camera_alt, color: AppTheme.primary),
+                        Icon(Icons.camera_alt, color: context.appPrimary),
                         const SizedBox(width: 8),
-                        const Text('Foto Bukti',
-                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        Text('Foto Bukti',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: context.appTextPrimary)),
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppTheme.error.withValues(alpha: 0.1),
+                            color: context.appError.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: const Text('WAJIB',
+                          child: Text('WAJIB',
                               style: TextStyle(
-                                  color: AppTheme.error,
+                                  color: context.appError,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold)),
                         ),
@@ -287,24 +302,25 @@ class _FormSurveiScreenState extends State<FormSurveiScreen> {
               const SizedBox(height: 28),
 
               // ── Simpan ────────────────────────────────
-              SizedBox(
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: _isSaving ? null : _simpan,
-                  icon: _isSaving
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Icon(Icons.save),
-                  label:
-                      Text(_isSaving ? 'Menyimpan...' : 'SIMPAN SURVEI'),
-                ),
+                  SizedBox(height: context.btnHeight - 2,
+                    child: ElevatedButton.icon(
+                      onPressed: _isSaving ? null : _simpan,
+                      icon: _isSaving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Icon(Icons.save),
+                      label:
+                          Text(_isSaving ? 'Menyimpan...' : 'SIMPAN SURVEI'),
+                    ),
+                  ),
+                  SizedBox(height: context.vPad),
+                ],
               ),
-              const SizedBox(height: 20),
-            ],
+            ),
           ),
         ),
       ),

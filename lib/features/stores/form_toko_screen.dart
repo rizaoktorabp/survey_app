@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 import 'dart:io';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../data/models/store_model.dart';
@@ -244,13 +245,16 @@ class _FormTokoScreenState extends State<FormTokoScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? 'Edit Toko' : 'Tambah Toko Baru')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+      body: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: Responsive.formMaxWidth(context)),
+          child: SingleChildScrollView(
+            padding: Responsive.padSymmetric(context),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
               // ── Data Toko ─────────────────────────────────
               _SectionTitle('Data Toko'),
               TextFormField(
@@ -289,7 +293,7 @@ class _FormTokoScreenState extends State<FormTokoScreen> {
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.calendar_today, color: AppTheme.primary),
+                leading: Icon(Icons.calendar_today, color: context.appPrimary),
                 title: const Text('Tanggal Terima'),
                 subtitle: Text(DateFormatter.toDisplay(
                     DateFormatter.toDb(_tanggalTerima))),
@@ -304,17 +308,18 @@ class _FormTokoScreenState extends State<FormTokoScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5E9),
+                    color: context.appSuccess.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.location_on, color: Color(0xFF2E7D32)),
+                      Icon(Icons.location_on, color: context.appSuccess),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Lat: ${_latitude!.toStringAsFixed(6)}\nLng: ${_longitude!.toStringAsFixed(6)}',
-                          style: const TextStyle(fontSize: 13),
+                          style: TextStyle(
+                              fontSize: 13, color: context.appTextPrimary),
                         ),
                       ),
                     ],
@@ -362,7 +367,7 @@ class _FormTokoScreenState extends State<FormTokoScreen> {
 
               // ── Simpan ────────────────────────────────────
               SizedBox(
-                height: 50,
+                height: context.btnHeight,
                 child: ElevatedButton.icon(
                   onPressed: _isSaving ? null : _simpan,
                   icon: _isSaving
@@ -376,12 +381,14 @@ class _FormTokoScreenState extends State<FormTokoScreen> {
                   label: Text(_isSaving ? 'Menyimpan...' : 'SIMPAN TOKO'),
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: context.vPad),
             ],
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }
 
@@ -395,10 +402,10 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: AppTheme.primary,
+          color: context.appPrimary,
         ),
       ),
     );

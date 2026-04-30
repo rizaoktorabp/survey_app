@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../data/repositories/store_repository.dart';
 import '../../data/repositories/survey_repository.dart';
 import '../../widgets/network_status_chip.dart';
 import '../about/about_screen.dart';
+import '../settings/settings_screen.dart';
 import '../stores/daftar_toko_screen.dart';
 import '../stores/form_toko_screen.dart';
 
@@ -30,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadData();
+    print(_totalKunjunganBulanIni);
   }
 
   Future<void> _loadData() async {
@@ -54,6 +57,14 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           const NetworkStatusChip(),
           IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Pengaturan',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+          IconButton(
             icon: const Icon(Icons.info_outline),
             tooltip: 'Tentang',
             onPressed: () => Navigator.push(
@@ -66,25 +77,32 @@ class _HomeScreenState extends State<HomeScreen> {
       body: RefreshIndicator(
         onRefresh: _loadData,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.hPad,
+            vertical: context.vPad,
+          ),
           children: [
             // ── Salam ─────────────────────────────────────
             Text(
               'Selamat datang,',
-              style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+              style: TextStyle(
+                  fontSize: context.fontSm + 1,
+                  color: context.appTextSecondary),
             ),
             Text(
               _namaPetugas,
-              style: const TextStyle(
-                  fontSize: 20,
+              style: TextStyle(
+                  fontSize: context.fontLg + (context.isTablet ? 4 : 4),
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary),
+                  color: context.appTextPrimary),
             ),
             Text(
               DateFormatter.toLongDisplay(DateFormatter.todayDb()),
-              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+              style: TextStyle(
+                  fontSize: context.fontSm + 1,
+                  color: context.appTextSecondary),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: context.rGapLg),
 
             // ── Ringkasan Statistik ────────────────────────
             Row(
@@ -97,28 +115,28 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: AppTheme.primary,
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: context.rGap),
                 Expanded(
                   child: _StatCard(
                     icon: Icons.assignment_turned_in,
-                    label: 'Kunjungan\nBulan Ini',
+                    label: 'Kunjungan Bulan Ini',
                     value: _isLoading ? '...' : '$_totalKunjunganBulanIni',
                     color: AppTheme.accent,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 28),
+            SizedBox(height: context.rGapLg),
 
             // ── Tombol Aksi ───────────────────────────────
-            const Text(
+            Text(
               'Aksi Cepat',
               style: TextStyle(
-                  fontSize: 16,
+                  fontSize: context.fontMd + 2,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary),
+                  color: context.appTextPrimary),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.rGap),
             _ActionButton(
               icon: Icons.store_mall_directory_outlined,
               label: 'Lihat Daftar Toko',
@@ -131,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _loadData();
               },
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: context.rGap),
             _ActionButton(
               icon: Icons.add_business_outlined,
               label: 'Tambah Toko Baru',
@@ -166,8 +184,11 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pad = context.isTablet ? 20.0 : 16.0;
+    final iconSz = context.isTablet ? 32.0 : 28.0;
+    final valSz  = context.isTablet ? 32.0 : 28.0;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(pad),
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(14),
@@ -182,15 +203,19 @@ class _StatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.white, size: 28),
+          Icon(icon, color: Colors.white, size: iconSz),
           const SizedBox(height: 12),
           Text(
             value,
-            style: const TextStyle(
-                fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
+            style: TextStyle(
+                fontSize: valSz,
+                fontWeight: FontWeight.bold,
+                color: Colors.white),
           ),
           Text(label,
-              style: const TextStyle(fontSize: 12, color: Colors.white70)),
+              style: TextStyle(
+                  fontSize: context.fontSm,
+                  color: Colors.white70)),
         ],
       ),
     );
@@ -220,10 +245,10 @@ class _ActionButton extends StatelessWidget {
           child: Icon(icon, color: AppTheme.primary),
         ),
         title: Text(label,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: context.appTextPrimary)),
         subtitle: Text(subtitle,
-            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-        trailing: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 12, color: context.appTextSecondary)),
+        trailing: Icon(Icons.chevron_right, color: context.appTextSecondary),
         onTap: onTap,
       ),
     );

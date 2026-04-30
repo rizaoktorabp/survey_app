@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/maps_launcher.dart';
@@ -207,9 +208,12 @@ class _DetailTokoScreenState extends State<DetailTokoScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: _loadSurveys,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: Responsive.formMaxWidth(context)),
+            child: ListView(
+              padding: Responsive.padSymmetric(context),
+              children: [
             // ── Info Toko ─────────────────────────────────
             _InfoCard(store: _store, surveys: _surveys),
             const SizedBox(height: 16),
@@ -226,9 +230,11 @@ class _DetailTokoScreenState extends State<DetailTokoScreen> {
                         style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
                     const SizedBox(height: 8),
                     Text('Lat: ${_store.latitude.toStringAsFixed(6)}',
-                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                        style: TextStyle(
+                            color: context.appTextSecondary, fontSize: 13)),
                     Text('Lng: ${_store.longitude.toStringAsFixed(6)}',
-                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                        style: TextStyle(
+                            color: context.appTextSecondary, fontSize: 13)),
                     const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
@@ -253,7 +259,8 @@ class _DetailTokoScreenState extends State<DetailTokoScreen> {
                 const Text('Riwayat Kunjungan',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 Text('${_surveys.length} kunjungan',
-                    style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                    style: TextStyle(
+                        color: context.appTextSecondary, fontSize: 13)),
               ],
             ),
             const SizedBox(height: 8),
@@ -273,8 +280,10 @@ class _DetailTokoScreenState extends State<DetailTokoScreen> {
                     onEdit: () => _editSurvei(s),
                     onDelete: () => _deleteSurvei(s),
                   ))),
-            const SizedBox(height: 80),
+            SizedBox(height: context.isTablet ? 100 : 80),
           ],
+        ),
+          ),
         ),
       ),
     );
@@ -303,9 +312,10 @@ class _InfoCard extends StatelessWidget {
             Text(store.namaToko,
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             Text('Pemilik: ${store.namaPemilik}',
-                style: const TextStyle(color: AppTheme.textSecondary)),
+                style: TextStyle(color: context.appTextSecondary)),
             Text('📍 ${store.alamat}',
-                style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                style: TextStyle(
+                    color: context.appTextSecondary, fontSize: 13)),
             const Divider(height: 20),
             Row(
               children: [
@@ -345,14 +355,18 @@ class _InfoRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+        Text(label,
+            style: TextStyle(
+                color: context.appTextSecondary, fontSize: 12)),
         Text(value,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: highlight ? AppTheme.accent : AppTheme.textPrimary,
+              color: highlight ? context.appAccent : context.appTextPrimary,
             )),
-        Text(sub, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11)),
+        Text(sub,
+            style: TextStyle(
+                color: context.appTextSecondary, fontSize: 11)),
       ],
     );
   }
@@ -374,9 +388,9 @@ class _SurveyTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xFFE3F2FD),
-          child: Icon(Icons.assignment, color: AppTheme.primary),
+        leading: CircleAvatar(
+          backgroundColor: context.appPrimaryContainer.withValues(alpha: 0.3),
+          child: Icon(Icons.assignment, color: context.appPrimary),
         ),
         title: Text(
           '${survey.jumlahSaatIni} pcs',
@@ -392,15 +406,15 @@ class _SurveyTile extends StatelessWidget {
             if (survey.catatan != null && survey.catatan!.isNotEmpty)
               Text(
                 survey.catatan!,
-                style: const TextStyle(
-                    fontSize: 11, color: AppTheme.textSecondary),
+                style: TextStyle(
+                    fontSize: 11, color: context.appTextSecondary),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
           ],
         ),
         trailing: PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert, color: AppTheme.textSecondary),
+          icon: Icon(Icons.more_vert, color: context.appTextSecondary),
           onSelected: (value) {
             if (value == 'edit') onEdit();
             if (value == 'delete') onDelete();
