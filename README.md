@@ -268,6 +268,36 @@ flutter upgrade
 
 ---
 
+## 📱 Screenshoot Aplikasi
+
+Berikut adalah daftar fitur dan perbaikan yang telah dikerjakan:
+
+### 1. Survey Success / Confirmation Screen
+- `lib/features/survey/survey_success_screen.dart`
+
+<img width="250" alt="image" src="assets/images/Screenshot_1777557883.png">
+
+### 2. Dark Mode Toggle
+- `lib/core/theme/theme_controller.dart`
+- `lib/core/theme/app_theme.dart`
+- `lib/features/settings/settings_screen.dart`
+
+<img width="250" alt="image" src="assets/images/Screenshot_1777557575.png">
+
+### 3. Responsive Layout & Adaptive UI
+- Seluruh komponen halaman di folder `lib/features/` dan `lib/widgets/`
+
+### 4. UI Polish & Consistency Check
+- `lib/core/theme/app_colors.dart`
+- `lib/core/theme/app_theme.dart`
+- File widget reusable di `lib/widgets/`
+- Seluruh file UI di folder `lib/features/`
+
+<img width="250" alt="image" src="assets/images/Screenshot_1777576285.png">
+<img width="250" alt="image" src="assets/images/Screenshot_1777576960.png">
+
+---
+
 ## 🤝 Kontribusi
 
 1. Fork repository ini
