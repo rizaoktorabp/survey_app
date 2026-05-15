@@ -272,6 +272,42 @@ flutter upgrade
 
 Berikut adalah daftar fitur dan perbaikan yang telah dikerjakan:
 
+### Tugas 01: Redesign Halaman Login dengan Validasi Visual
+- `lib/features/auth/`
+
+<table>
+  <tr>
+    <td align="center">
+      <img width="250" src="assets/images/ss-login-before.png"><br>
+      Sebelum
+    </td>
+    <td align="center">
+      <img width="250" src="assets/images/ss-login-after.png"><br>
+      Sesudah
+    </td>
+  </tr>
+</table>
+
+### Tugas 07: Form Survei Baru dengan Foto Kamera
+- `lib/features/survey/`
+
+<table align="center">
+  <tr>
+    <td align="center">
+      <img width="250" src="assets/images/ss-new-survey-1.png"><br>
+      Tampilan Survey 1
+    </td>
+    <td align="center">
+      <img width="250" src="assets/images/ss-new-survey-2.png"><br>
+      Tampilan Survey 2
+    </td>
+    <td align="center">
+      <img width="250" src="assets/images/ss-new-survey-3.png"><br>
+      Tampilan Survey 3
+    </td>
+  </tr>
+</table>
+
 ### 1. Survey Success / Confirmation Screen
 - `lib/features/survey/survey_success_screen.dart`
 
@@ -295,7 +331,6 @@ Berikut adalah daftar fitur dan perbaikan yang telah dikerjakan:
 
 <img width="250" alt="image" src="assets/images/Screenshot_1777576285.png">
 <img width="250" alt="image" src="assets/images/Screenshot_1777576960.png">
-
 ---
 
 ## 🤝 Kontribusi
