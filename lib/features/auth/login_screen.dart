@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:survey_produk/core/theme/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/user_model.dart';
@@ -71,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primary,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -79,21 +80,25 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // ── Logo ──────────────────────────────────
-                const Icon(Icons.assignment_turned_in,
-                    size: 72, color: Colors.white),
-                const SizedBox(height: 12),
+                // ── Logo / Ilustrasi ──────────────────────
+                Image.asset(
+                  'assets/vector/login-vector.png',
+                  height: 250,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(height: 16),
                 const Text(
                   AppConstants.appName,
                   style: TextStyle(
-                    fontSize: 26,
+                    fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppTheme.primary,
+                    letterSpacing: 1.2,
                   ),
                 ),
                 const Text(
                   'Verifikasi Distribusi',
-                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                  style: TextStyle(color: AppTheme.primaryLight, fontSize: 14),
                 ),
                 const SizedBox(height: 40),
 
@@ -116,25 +121,52 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'Masuk ke Akun',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
+                        // const Text(
+                        //   'Silakan Login',
+                        //   textAlign: TextAlign.center,
+                        //   style: TextStyle(
+                        //     fontSize: 22,
+                        //     fontWeight: FontWeight.bold,
+                        //     color: AppTheme.textPrimary,
+                        //   ),
+                        // ),
+                        // const SizedBox(height: 24),
 
-                        // Username
+                        // Username / Email
                         TextFormField(
                           controller: _usernameCtrl,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Username',
-                            prefixIcon: Icon(Icons.person_outline),
+                            hintText: 'Masukkan username',
+                            prefixIcon: const Icon(Icons.account_circle_outlined),
+                            filled: true,
+                            fillColor: Colors.grey.shade50,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: Colors.grey.shade300),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: AppTheme.primary, width: 2),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Colors.red, width: 2),
+                            ),
                           ),
-                          validator: (v) =>
-                              (v == null || v.isEmpty) ? 'Username wajib diisi' : null,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Field tidak boleh kosong';
+                            }
+                            return null;
+                          },
                           textInputAction: TextInputAction.next,
                         ),
                         const SizedBox(height: 16),
@@ -145,7 +177,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           obscureText: _obscurePassword,
                           decoration: InputDecoration(
                             labelText: 'Password',
+                            hintText: 'Masukkan password',
                             prefixIcon: const Icon(Icons.lock_outline),
+                            filled: true,
+                            fillColor: Colors.grey.shade50,
                             suffixIcon: IconButton(
                               icon: Icon(_obscurePassword
                                   ? Icons.visibility_off_outlined
@@ -153,37 +188,74 @@ class _LoginScreenState extends State<LoginScreen> {
                               onPressed: () => setState(
                                   () => _obscurePassword = !_obscurePassword),
                             ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: Colors.grey.shade300),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: AppTheme.primary, width: 2),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Colors.red, width: 2),
+                            ),
                           ),
-                          validator: (v) =>
-                              (v == null || v.isEmpty) ? 'Password wajib diisi' : null,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Field tidak boleh kosong';
+                            }
+                            return null;
+                          },
                           onFieldSubmitted: (_) => _login(),
                         ),
                         const SizedBox(height: 24),
 
                         // Tombol Masuk
                         SizedBox(
-                          height: 48,
-                          child: ElevatedButton.icon(
+                          height: 50,
+                          child: ElevatedButton(
                             onPressed: _isLoading ? null : _login,
-                            icon: _isLoading
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primary,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              elevation: 2,
+                            ),
+                            child: _isLoading
                                 ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
+                                    width: 24,
+                                    height: 24,
                                     child: CircularProgressIndicator(
-                                        strokeWidth: 2, color: Colors.white),
+                                        strokeWidth: 2.5, color: Colors.white),
                                   )
-                                : const Icon(Icons.login),
-                            label: Text(_isLoading ? 'Memproses...' : 'MASUK'),
+                                : const Text(
+                                    'MASUK',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1,
+                                    ),
+                                  ),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
-                Text(
+                const SizedBox(height: 24),
+                const Text(
                   'v${AppConstants.appVersion}',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: AppTheme.primary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
