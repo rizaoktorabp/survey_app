@@ -8,7 +8,7 @@ import '../../data/repositories/store_repository.dart';
 import '../../data/repositories/survey_repository.dart';
 import '../../data/models/survey_record_model.dart';
 import 'form_toko_screen.dart';
-import '../survey/form_survei_screen.dart';
+import '../survey/new_survey_screen.dart';
 
 class DetailTokoScreen extends StatefulWidget {
   final StoreModel store;
@@ -199,7 +199,7 @@ class _DetailTokoScreenState extends State<DetailTokoScreen> {
         onPressed: () async {
           await Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => FormSurveiScreen(store: _store)),
+            MaterialPageRoute(builder: (_) => NewSurveyScreen(store: _store)),
           );
           _loadSurveys();
         },
